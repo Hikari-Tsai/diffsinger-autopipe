@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/DiffSinger-OpenVPI-6366f1" alt="DiffSinger">
   <img src="https://img.shields.io/badge/Whisper-auto%20lyrics-10a37f?logo=openai&logoColor=white" alt="Whisper 自動辨識歌詞">
   <img src="https://img.shields.io/badge/output-OpenUtau%20voicebank-f472b6" alt="輸出：OpenUtau 聲庫">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow" alt="License: MIT"></a>
 </p>
 
 ![DiffSinger 聲庫製作工具：從乾聲錄音到 OpenUtau 聲庫的自動化流程](assets/hero.svg)
@@ -110,3 +111,9 @@
 | [stakira/OpenUtau](https://github.com/stakira/OpenUtau) | 聲庫載入與歌聲合成編輯器 |
 
 各專案、模型、聲碼器與字典都有各自的授權條款，使用或散布聲庫前請先閱讀（例如聲庫 `dsvocoder/` 裡的 NOTICE）。
+
+## 授權
+
+本 repo 的程式碼與文件以 [MIT License](LICENSE) 釋出。
+
+MIT 只涵蓋這個 repo 裡的內容。下載的官方程式、預訓練模型、聲碼器與字典，以及你用這套流程做出的聲庫，都不在這份授權範圍內，請依各自的條款使用；聲庫的授權由錄音者與聲庫作者自行決定。
