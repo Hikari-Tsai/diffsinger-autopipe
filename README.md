@@ -1,4 +1,6 @@
-# DiffSinger 聲庫製作工具
+# DiffSinger AutoPipe
+
+**DiffSinger 聲庫製作 pipeline**：從乾聲錄音到 OpenUtau 聲庫的自動化工具組。
 
 ![DiffSinger 聲庫製作工具：從乾聲錄音到 OpenUtau 聲庫的自動化流程](assets/hero.svg)
 

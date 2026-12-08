@@ -64,7 +64,7 @@ git clone https://github.com/openvpi/MakeDiffSinger.git; git -C MakeDiffSinger c
 git clone https://github.com/openvpi/GAME.git;           git -C GAME checkout 69ba01d
 git clone https://github.com/wolfgitpr/HubertFA.git;     git -C HubertFA checkout v0.0.6
 git clone https://github.com/openvpi/audio-slicer.git
-git clone <這個 repo 的網址> kit
+git clone https://github.com/Hikari-Tsai/diffsinger-autopipe.git autopipe
 ```
 
 `checkout` 會把各工具固定在這份指南測試過的版本。官方程式更新後，指令或設定格式可能改變。
@@ -154,7 +154,7 @@ Test-Path DiffSinger\checkpoints\rmvpe\model.pt, DiffSinger\checkpoints\vr\model
 ```powershell
 $R = $env:DSVB_ROOT; $env:CUDA_VISIBLE_DEVICES = "0"; $env:PYTHONUTF8 = "1"
 $SPK = "myvoice"; $LNG = "ja"; $VER = "v1"
-$DS = "$R\DiffSinger"; $MDS = "$R\MakeDiffSinger"; $GAME = "$R\GAME"; $HFA = "$R\HubertFA"; $KIT = "$R\kit\tools"
+$DS = "$R\DiffSinger"; $MDS = "$R\MakeDiffSinger"; $GAME = "$R\GAME"; $HFA = "$R\HubertFA"; $KIT = "$R\autopipe\kit\tools"
 $DATA = "$R\$SPK"; $DICT = "$DS\dictionaries\dictionary-ja.txt"
 $DSPY = "$R\venv_ds\Scripts\python.exe"; $HPY = "$R\venv_hfa\Scripts\python.exe"; $GPY = "$R\venv_game\Scripts\python.exe"
 ```

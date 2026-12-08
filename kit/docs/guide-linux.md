@@ -58,7 +58,7 @@ git clone https://github.com/openvpi/MakeDiffSinger.git && git -C MakeDiffSinger
 git clone https://github.com/openvpi/GAME.git           && git -C GAME checkout 69ba01d
 git clone https://github.com/wolfgitpr/HubertFA.git     && git -C HubertFA checkout v0.0.6
 git clone https://github.com/openvpi/audio-slicer.git
-git clone <這個 repo 的網址> kit
+git clone https://github.com/Hikari-Tsai/diffsinger-autopipe.git autopipe
 ```
 
 `checkout` 會把各工具固定在這份指南測試過的版本。
@@ -145,7 +145,7 @@ ls DiffSinger/checkpoints/rmvpe/model.pt DiffSinger/checkpoints/vr/model.pt Diff
 nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv
 export GPU=0
 export SPK=myvoice LNG=ja VER=v1
-export R=$DSVB_ROOT DS=$DSVB_ROOT/DiffSinger MDS=$DSVB_ROOT/MakeDiffSinger GAME=$DSVB_ROOT/GAME HFA=$DSVB_ROOT/HubertFA KIT=$DSVB_ROOT/kit/tools
+export R=$DSVB_ROOT DS=$DSVB_ROOT/DiffSinger MDS=$DSVB_ROOT/MakeDiffSinger GAME=$DSVB_ROOT/GAME HFA=$DSVB_ROOT/HubertFA KIT=$DSVB_ROOT/autopipe/kit/tools
 export DATA=$R/$SPK DICT=$DS/dictionaries/dictionary-ja.txt
 export DSPY=$R/venv_ds/bin/python HPY=$R/venv_hfa/bin/python GPY=$R/venv_game/bin/python
 export CUDA_VISIBLE_DEVICES=$GPU

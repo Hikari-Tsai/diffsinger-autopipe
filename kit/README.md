@@ -52,7 +52,7 @@
 ```
 diffsinger-work/                 ← 工作根目錄，可用 DSVB_ROOT 環境變數改位置
 ├─ DiffSinger/  MakeDiffSinger/  GAME/  HubertFA/  audio-slicer/   ← 官方程式（git clone）
-├─ kit/                          ← 這個 repo（tools/ 在這裡）
+├─ autopipe/                     ← 這個 repo（工具在 autopipe/kit/tools/）
 ├─ venv_ds/  venv_hfa/  venv_game/                                 ← 三個 Python 環境
 └─ myvoice/                      ← 你的歌手資料，一個歌手一個資料夾
    ├─ recordings/                ← 原始整首錄音
