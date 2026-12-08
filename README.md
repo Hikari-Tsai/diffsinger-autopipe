@@ -2,6 +2,12 @@
 
 ![DiffSinger 聲庫製作工具：從乾聲錄音到 OpenUtau 聲庫的自動化流程](assets/hero.svg)
 
+<p align="center">
+  <a href="kit/docs/guide-windows.md"><img src="assets/btn-windows.svg" width="400" alt="Windows 指南：NVIDIA 顯示卡 · PowerShell"></a>
+  &nbsp;
+  <a href="kit/docs/guide-linux.md"><img src="assets/btn-linux.svg" width="400" alt="Linux 指南：本機或遠端 GPU 伺服器 · bash"></a>
+</p>
+
 **全自動切分與標註 SVS（歌聲合成）訓練資料。** 以 DiffSinger 社群開發的多個套件為基礎，加入 Whisper 自動辨識歌詞，並把原本需要人工介入、或必須跳出流程另外操作的步驟改寫成 Python 工具。從 Pro Tools 匯出的原始乾聲開始，整條 pipeline 可以一路跑到把聲庫轉成 ONNX 並打包。
 
 把自己的歌聲錄音做成 [OpenUtau](https://www.openutau.com/) 可以直接載入的 [DiffSinger](https://github.com/openvpi/DiffSinger) 聲庫。
@@ -36,7 +42,13 @@
 
 ## 從哪裡開始
 
-第一次使用請看 [kit/README.md](kit/README.md)，裡面有需要準備的東西（顯示卡、錄音長度、API 金鑰）和名詞速查，然後依你的環境選 Windows 或 Linux 指南。
+第一次使用請先看 [kit/README.md](kit/README.md)，裡面有需要準備的東西（顯示卡、錄音長度、API 金鑰）和名詞速查。接著依你的環境選一份指南：
+
+<p align="center">
+  <a href="kit/docs/guide-windows.md"><img src="assets/btn-windows.svg" width="400" alt="Windows 指南：NVIDIA 顯示卡 · PowerShell"></a>
+  &nbsp;
+  <a href="kit/docs/guide-linux.md"><img src="assets/btn-linux.svg" width="400" alt="Linux 指南：本機或遠端 GPU 伺服器 · bash"></a>
+</p>
 
 ## 致謝
 
