@@ -1,0 +1,24 @@
+# secrets
+.env
+.openai_env
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv*/
+
+# audio / datasets / training outputs: never commit recordings or models
+*.wav
+*.flac
+*.mp3
+.whisper/
+*.lab
+*.TextGrid
+*.ckpt
+*.onnx
+*.oudep
+*.zip
+whisper_lab_report.csv
+slice_report.csv

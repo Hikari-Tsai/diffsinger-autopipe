@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="DiffSinger 聲庫製作工具：從乾聲錄音到 OpenUtau 聲庫的自動化流程">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1120"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
+<linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="0.5" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1" stop-opacity="0.9"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0.5"/></linearGradient>
+<radialGradient id="glow" cx="0.85" cy="0.2" r="0.6"><stop offset="0" stop-color="#6366f1" stop-opacity="0.35"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+<style>
+text{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Segoe UI",sans-serif}
+.eyebrow{font-size:15px;letter-spacing:4px;fill:#a5b4fc;font-weight:600}
+.title{font-size:50px;font-weight:700;fill:#f8fafc}
+.tag{font-size:21px;fill:#cbd5e1}
+.num{font-size:12px;font-weight:700;letter-spacing:1px;font-family:Consolas,"Cascadia Mono",monospace}
+.lbl{font-size:19px;font-weight:700;fill:#f1f5f9}
+.sub{font-size:13px;font-family:Consolas,"Cascadia Mono",monospace}
+.foot{font-size:15px;fill:#94a3b8}
+</style>
+</defs>
+<rect width="1200" height="420" rx="20" fill="url(#bg)"/>
+<rect width="1200" height="420" rx="20" fill="url(#glow)"/>
+<text x="40" y="66" class="eyebrow">SVS DATA PIPELINE</text>
+<text x="40" y="128" class="title">DiffSinger 聲庫製作工具</text>
+<text x="40" y="172" class="tag">從原始乾聲到 OpenUtau 聲庫：全自動切分、標註、訓練與打包</text>
+<g fill="url(#wave)"><rect x="870" y="123" width="5" height="10" rx="2.5"/><rect x="880" y="119" width="5" height="18" rx="2.5"/><rect x="890" y="113" width="5" height="30" rx="2.5"/><rect x="900" y="117" width="5" height="22" rx="2.5"/><rect x="910" y="108" width="5" height="40" rx="2.5"/><rect x="920" y="100" width="5" height="56" rx="2.5"/><rect x="930" y="109" width="5" height="38" rx="2.5"/><rect x="940" y="116" width="5" height="24" rx="2.5"/><rect x="950" y="105" width="5" height="46" rx="2.5"/><rect x="960" y="93" width="5" height="70" rx="2.5"/><rect x="970" y="102" width="5" height="52" rx="2.5"/><rect x="980" y="111" width="5" height="34" rx="2.5"/><rect x="990" y="98" width="5" height="60" rx="2.5"/><rect x="1000" y="87" width="5" height="82" rx="2.5"/><rect x="1010" y="96" width="5" height="64" rx="2.5"/><rect x="1020" y="106" width="5" height="44" rx="2.5"/><rect x="1030" y="92" width="5" height="72" rx="2.5"/><rect x="1040" y="83" width="5" height="90" rx="2.5"/><rect x="1050" y="95" width="5" height="66" rx="2.5"/><rect x="1060" y="104" width="5" height="48" rx="2.5"/><rect x="1070" y="99" width="5" height="58" rx="2.5"/><rect x="1080" y="108" width="5" height="40" rx="2.5"/><rect x="1090" y="113" width="5" height="30" rx="2.5"/><rect x="1100" y="106" width="5" height="44" rx="2.5"/><rect x="1110" y="115" width="5" height="26" rx="2.5"/><rect x="1120" y="119" width="5" height="18" rx="2.5"/><rect x="1130" y="122" width="5" height="12" rx="2.5"/><rect x="1140" y="124" width="5" height="8" rx="2.5"/></g>
+<g><rect x="40" y="250" width="136" height="92" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="url(#edge)" stroke-width="1.5"/>
+<text x="56" y="276" class="num" fill="#a5b4fc">01</text>
+<text x="56" y="306" class="lbl">乾聲錄音</text>
+<text x="56" y="328" class="sub" fill="#a5b4fc">Pro Tools</text></g>
+<path d="M186.0 290 l7 6 -7 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="204" y="250" width="136" height="92" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="url(#edge)" stroke-width="1.5"/>
+<text x="220" y="276" class="num" fill="#a5b4fc">02</text>
+<text x="220" y="306" class="lbl">切句・響度</text>
+<text x="220" y="328" class="sub" fill="#a5b4fc">slice_songs</text></g>
+<path d="M350.0 290 l7 6 -7 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="368" y="250" width="136" height="92" rx="14" fill="#fbbf24" fill-opacity="0.14" stroke="#fbbf24" stroke-width="1.5"/>
+<text x="384" y="276" class="num" fill="#fcd34d">03</text>
+<text x="384" y="306" class="lbl">歌詞辨識</text>
+<text x="384" y="328" class="sub" fill="#fcd34d">Whisper</text></g>
+<path d="M514.0 290 l7 6 -7 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="532" y="250" width="136" height="92" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="url(#edge)" stroke-width="1.5"/>
+<text x="548" y="276" class="num" fill="#a5b4fc">04</text>
+<text x="548" y="306" class="lbl">強制對齊</text>
+<text x="548" y="328" class="sub" fill="#a5b4fc">HubertFA</text></g>
+<path d="M678.0 290 l7 6 -7 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="696" y="250" width="136" height="92" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="url(#edge)" stroke-width="1.5"/>
+<text x="712" y="276" class="num" fill="#a5b4fc">05</text>
+<text x="712" y="306" class="lbl">模型訓練</text>
+<text x="712" y="328" class="sub" fill="#a5b4fc">DiffSinger</text></g>
+<path d="M842.0 290 l7 6 -7 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="860" y="250" width="136" height="92" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="url(#edge)" stroke-width="1.5"/>
+<text x="876" y="276" class="num" fill="#a5b4fc">06</text>
+<text x="876" y="306" class="lbl">匯出模型</text>
+<text x="876" y="328" class="sub" fill="#a5b4fc">ONNX</text></g>
+<path d="M1006.0 290 l7 6 -7 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="1024" y="250" width="136" height="92" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="url(#edge)" stroke-width="1.5"/>
+<text x="1040" y="276" class="num" fill="#a5b4fc">07</text>
+<text x="1040" y="306" class="lbl">聲庫打包</text>
+<text x="1040" y="328" class="sub" fill="#a5b4fc">OpenUtau</text></g>
+<text x="40" y="388" class="foot">中文 · 日文 · 英文　｜　Windows · Linux　｜　Whisper 自動標歌詞 + Python 取代人工步驟</text>
+</svg>
