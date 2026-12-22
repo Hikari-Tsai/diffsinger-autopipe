@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="diffsinger-autopipe logo" width="120">
+</p>
+
 <h1 align="center">DiffSinger AutoPipe</h1>
 
 <p align="center">

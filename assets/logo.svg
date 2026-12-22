@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e2a5a"/><stop offset="1" stop-color="#0f1430"/></linearGradient>
+<linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#748ffc"/><stop offset="1" stop-color="#cc5de8"/></linearGradient></defs>
+<rect width="256" height="256" rx="56" fill="url(#g)"/>
+<g stroke="url(#w)" stroke-width="7" stroke-linecap="round"><path d="M52 88v24M68 74v52M84 64v72M100 78v44M116 70v60M132 86v28"/></g>
+<path d="M150 100h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M170 90l12 10-12 10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="188" y="78" width="40" height="44" rx="10" fill="#cc5de8"/><path d="M198 100l7 7 13-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="#5c6bc0" stroke-width="4"><path d="M64 176h128"/></g>
+<g><circle cx="64" cy="176" r="13" fill="#748ffc"/><circle cx="107" cy="176" r="13" fill="#8c7cf5"/><circle cx="150" cy="176" r="13" fill="#a56cee"/><circle cx="192" cy="176" r="13" fill="#cc5de8"/></g>
+<g fill="#fff" font-family="Helvetica,Arial" font-weight="800" font-size="13" text-anchor="middle"><text x="64" y="181">1</text><text x="107" y="181">2</text><text x="150" y="181">3</text><text x="192" y="181">4</text></g>
+</svg>
