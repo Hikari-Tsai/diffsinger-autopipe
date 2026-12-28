@@ -93,7 +93,7 @@ uv pip install --python venv_ds\Scripts\python.exe -r DiffSinger\requirements.tx
 ```powershell
 cd $env:DSVB_ROOT
 uv venv venv_hfa --python 3.10
-uv pip install --python venv_hfa\Scripts\python.exe click "librosa<0.10.0" matplotlib "numpy~=1.26.4" PyYAML tqdm "textgrid~=1.5" pandas onnx onnxsim onnxscript onnxruntime-directml "setuptools<81" openai pypinyin pykakasi pyopenjtalk-plus pyloudnorm soundfile
+uv pip install --python venv_hfa\Scripts\python.exe click "librosa<0.10.0" matplotlib "numpy~=1.26.4" PyYAML tqdm "textgrid~=1.5" pandas onnx onnxsim onnxscript onnxruntime-directml "setuptools<81" openai pypinyin pykakasi pyopenjtalk-plus pyloudnorm soundfile numpy-audio-limiter==0.2.0
 ```
 
 ```powershell
@@ -193,7 +193,10 @@ Import-Csv $DATA\segments\slice_report.csv | Format-Table
 ```
 
 - 產出 `$DATA\segments\<歌名>_001.wav`、`_002.wav`…，每句 5–15 秒。
-- 每首歌只調整一次音量，歌曲內部的強弱變化會保留。
+- 整首歌用同一個增益調到目標響度（預設 -16 LUFS），歌曲內部的強弱變化會保留；放大後超過 -1 dBFS 的瞬間峰值由 limiter 壓住，不會爆音。
+- 輸出會列出 limiter 動到幾句。如果很多句被壓超過 6 dB（`slice_report.csv` 的 `limited_db` 欄），建議改用較低的目標，例如 `--target_lufs -20`。不想用 limiter 就加 `--no_limiter`，但只要有一個很大的峰值，整首歌就可能遠低於目標響度。
+- 超過約 10 分鐘的錄音會自動在安靜處分段處理，幾小時的長檔也只需要約 1 GB 記憶體；檔名會變成 `<歌名>_p01_000.wav`。
+- 幾乎無聲的段落（低於 -55 LUFS）會自動捨棄，避免 Whisper 幻聽。
 - 以後同一個歌手補錄的資料，`--target_lufs` 要用同一個值。
 - **聽一下切好的段落**：講話、咳嗽、唱錯的段落，直接移到別的資料夾。
 

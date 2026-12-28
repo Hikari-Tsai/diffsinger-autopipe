@@ -7,7 +7,7 @@
 
 | 工具 | 做什麼 | 取代的手工步驟 |
 |---|---|---|
-| [`tools/slice_songs.py`](tools/slice_songs.py) | 整首歌切成 5–15 秒的句子，並統一響度 | Audition 響度匹配、AudioSlicer |
+| [`tools/slice_songs.py`](tools/slice_songs.py) | 整首歌切成 5–15 秒的句子，用 limiter 統一響度到 -16 LUFS | Audition 響度匹配、AudioSlicer |
 | [`tools/whisper_lab.py`](tools/whisper_lab.py) | 用 OpenAI Whisper 聽寫歌詞，再依字典轉成拼音或羅馬字 `.lab` | LyricFA、MinLabel 逐句打字 |
 | [`tools/make_configs.py`](tools/make_configs.py) | 從官方模板產生訓練設定，自動挑選測試集 | 手改 YAML |
 | [`tools/package_bank.py`](tools/package_bank.py) | 組好 OpenUtau 聲庫資料夾、檢查完整性、壓成 zip | 手動複製和改設定 |

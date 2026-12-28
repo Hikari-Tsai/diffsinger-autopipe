@@ -47,7 +47,7 @@
 
 | 工具 | 做什麼 | 取代的手工步驟 |
 |---|---|---|
-| `slice_songs.py` | 把整首歌切成 5–15 秒的句子，以整首歌為單位統一響度，並回報破音 | Audition 響度匹配、AudioSlicer |
+| `slice_songs.py` | 把整首歌切成 5–15 秒的句子，以整首歌為單位用 limiter 統一響度到 -16 LUFS，並回報破音；幾小時的長錄音也只需約 1 GB 記憶體 | Audition 響度匹配、AudioSlicer |
 | `whisper_lab.py` | 用 OpenAI Whisper 聽寫歌詞，再依字典轉成拼音或羅馬字 `.lab`，有問題的句子會列在報告裡；結果有快取，重跑不用再付費 | LyricFA、MinLabel 逐句打字 |
 | `make_configs.py` | 從官方模板產生 acoustic / variance 訓練設定：自動挑測試集、合併資料裡沒出現的音素、依顯存調整批次大小、設定 finetune | 手改 YAML |
 | `make_dsdict.py` | 把 DiffSinger 字典轉成 OpenUtau 的 `dsdict.yaml` | 手寫音素表 |
@@ -82,6 +82,7 @@
 | [openvpi/MakeDiffSinger](https://github.com/openvpi/MakeDiffSinger) | 從 TextGrid 建立訓練資料集（`build_dataset`、`add_ph_num`） |
 | [openvpi/GAME](https://github.com/openvpi/GAME) | 自動估計音符（MIDI） |
 | [openvpi/audio-slicer](https://github.com/openvpi/audio-slicer) | 切句演算法（`slice_songs.py` 直接呼叫 `slicer2.py`） |
+| [iver56/numpy-audio-limiter](https://github.com/iver56/numpy-audio-limiter) | 切句後的峰值限制（limiter，MIT 授權） |
 | [openvpi/vocoders](https://github.com/openvpi/vocoders) | NSF-HiFiGAN 聲碼器（`pc_nsf_hifigan`） |
 
 **對齊、音高與前處理**
