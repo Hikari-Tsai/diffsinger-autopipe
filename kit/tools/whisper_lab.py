@@ -277,7 +277,8 @@ def main():
                     help="override a dictionary, e.g. --dict zh=ds-zh-pinyin-lite.txt")
     ap.add_argument("--ja_sokuon", default="cl", choices=("cl", "drop"),
                     help="っ as 'cl' (dictionary default) or dropped; keep it consistent within a dataset")
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=12,
+                    help="parallel Whisper requests (default 12); lower it if you hit the API rate limit")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--offline", action="store_true", help="only use cached Whisper responses")
     ap.add_argument("--refresh", action="store_true", help="ignore the cache and call Whisper again")
