@@ -3,12 +3,16 @@
 把自己的歌聲錄音，做成能在 [OpenUtau](https://www.openutau.com/) 使用的 [DiffSinger](https://github.com/openvpi/DiffSinger) 聲庫。
 這份指南一步一步帶你走完：錄音 → 切句 → 自動標歌詞 → 對齊 → 訓練 → 匯出 → 打包成 zip。
 
-流程依照 OpenVPI 社群教學整理，並加上四支小工具，省掉最花時間的手工步驟：
+流程依照 OpenVPI 社群教學整理，並加上幾支小工具，省掉最花時間的手工步驟：
 
 | 工具 | 做什麼 | 取代的手工步驟 |
 |---|---|---|
+| [`tools/denoise_songs.py`](tools/denoise_songs.py) | （選用）切句前降噪，不改變歌聲音量 | UVR、iZotope RX |
 | [`tools/slice_songs.py`](tools/slice_songs.py) | 整首歌切成 5–15 秒的句子，用 limiter 統一響度到 -16 LUFS | Audition 響度匹配、AudioSlicer |
 | [`tools/whisper_lab.py`](tools/whisper_lab.py) | 用 OpenAI Whisper 聽寫歌詞，再依字典轉成拼音或羅馬字 `.lab` | LyricFA、MinLabel 逐句打字 |
+| [`tools/dataset_stats.py`](tools/dataset_stats.py) | 統計音域、音素和五十音覆蓋（五十音限日文），輸出 Markdown／網頁報告、SVG 和 CSV，看出該補錄什麼 | 自己寫程式統計、畫圖 |
+| [`tools/second_asr.py`](tools/second_asr.py) | （選用）用本機的 SenseVoice 再聽寫一次，供下一支工具比對 | 逐句校對歌詞 |
+| [`tools/clean_segments.py`](tools/clean_segments.py) | （選用）挑出重複、歌詞對不上、漏標的句子並搬走，不刪檔 | 逐句試聽篩選 |
 | [`tools/make_configs.py`](tools/make_configs.py) | 從官方模板產生訓練設定，自動挑選測試集 | 手改 YAML |
 | [`tools/package_bank.py`](tools/package_bank.py) | 組好 OpenUtau 聲庫資料夾、檢查完整性、壓成 zip | 手動複製和改設定 |
 
@@ -53,11 +57,14 @@
 diffsinger-work/                 ← 工作根目錄，可用 DSVB_ROOT 環境變數改位置
 ├─ DiffSinger/  MakeDiffSinger/  GAME/  HubertFA/  audio-slicer/   ← 官方程式（git clone）
 ├─ autopipe/                     ← 這個 repo（工具在 autopipe/kit/tools/）
-├─ venv_ds/  venv_hfa/  venv_game/                                 ← 三個 Python 環境
+├─ venv_ds/  venv_hfa/  venv_game/                                 ← 三個 Python 環境（降噪另外用 venv_dn/）
 └─ myvoice/                      ← 你的歌手資料，一個歌手一個資料夾
    ├─ recordings/                ← 原始整首錄音
+   ├─ recordings_dn/             ← 降噪後的錄音（選用，denoise_songs.py 產生）
    ├─ segments/                  ← 切好的句子 + .lab
    ├─ TextGrid/                  ← 對齊結果
+   ├─ stats/                     ← 統計圖表（選用，dataset_stats.py 產生）
+   ├─ segments_suspect/、segments_removed/                       ← 清洗時搬出的句子（選用，clean_segments.py 產生）
    └─ raw/                       ← 訓練資料集（wavs/ + transcriptions.csv）
 ```
 

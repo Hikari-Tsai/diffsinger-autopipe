@@ -34,10 +34,10 @@
 
 ## 這個 repo 可以做什麼
 
-從整首歌的乾聲錄音開始，一路做到可以發布的聲庫 zip：
+從整首歌的乾聲錄音開始，一路做到可以發布的聲庫 zip（括號內是選用步驟）：
 
 ```
-錄音 → 切句、統一響度 → 自動標歌詞(.lab) → 強制對齊(TextGrid) → 建資料集
+錄音 →（降噪）→ 切句、統一響度 → 自動標歌詞(.lab) → 強制對齊(TextGrid) →（清洗、統計）→ 建資料集
      → 產生訓練設定 → 訓練 acoustic / variance 模型 → 匯出 ONNX → 打包成 OpenUtau 聲庫
 ```
 
@@ -47,8 +47,12 @@
 
 | 工具 | 做什麼 | 取代的手工步驟 |
 |---|---|---|
-| `slice_songs.py` | 把整首歌切成 5–15 秒的句子，以整首歌為單位用 limiter 統一響度到 -16 LUFS，並回報破音；幾小時的長錄音也只需約 1 GB 記憶體 | Audition 響度匹配、AudioSlicer |
+| `denoise_songs.py` | （選用）底噪明顯的錄音先降噪再切句，不改變歌聲音量 | UVR、iZotope RX |
+| `slice_songs.py` | 把整首歌切成 5–15 秒的句子，以整首歌（或指定的錄音段落）為單位用 limiter 統一響度到 -16 LUFS，並回報破音；幾小時的長錄音也只需約 1 GB 記憶體 | Audition 響度匹配、AudioSlicer |
 | `whisper_lab.py` | 用 OpenAI Whisper 聽寫歌詞，再依字典轉成拼音或羅馬字 `.lab`，有問題的句子會列在報告裡；結果有快取，重跑不用再付費 | LyricFA、MinLabel 逐句打字 |
+| `dataset_stats.py` | 統計音域、音素和五十音覆蓋（五十音限日文），輸出 Markdown／網頁報告、SVG 和 CSV，看出該補錄什麼 | 自己寫程式統計、畫圖 |
+| `second_asr.py` | （選用）用本機的 SenseVoice 再聽寫一次，不上傳錄音，供 `clean_segments.py` 比對 | 逐句校對歌詞 |
+| `clean_segments.py` | （選用）對齊後挑出重複、歌詞對不上、漏標的句子並搬走，不刪檔 | 逐句試聽篩選 |
 | `make_configs.py` | 從官方模板產生 acoustic / variance 訓練設定：自動挑測試集、合併資料裡沒出現的音素、依顯存調整批次大小、設定 finetune | 手改 YAML |
 | `make_dsdict.py` | 把 DiffSinger 字典轉成 OpenUtau 的 `dsdict.yaml` | 手寫音素表 |
 | `package_bank.py` | 把匯出的模型、聲碼器、圖片組成 OpenUtau 聲庫資料夾，檢查完整性，再壓成 zip | 手動複製檔案、改設定 |
@@ -57,7 +61,7 @@
 
 | 資料夾 | 內容 |
 |---|---|
-| [`kit/`](kit/) | 公開版新手工具包：上面五支工具（`kit/tools/`），加上一步一步的 [Windows 指南](kit/docs/guide-windows.md) 和 [Linux 指南](kit/docs/guide-linux.md)。說明請看 [kit/README.md](kit/README.md) |
+| [`kit/`](kit/) | 公開版新手工具包：上面的工具（`kit/tools/`），加上一步一步的 [Windows 指南](kit/docs/guide-windows.md) 和 [Linux 指南](kit/docs/guide-linux.md)。說明請看 [kit/README.md](kit/README.md) |
 | `assets/` | README 用的圖片 |
 
 ## 從哪裡開始
@@ -82,6 +86,7 @@
 | [openvpi/MakeDiffSinger](https://github.com/openvpi/MakeDiffSinger) | 從 TextGrid 建立訓練資料集（`build_dataset`、`add_ph_num`） |
 | [openvpi/GAME](https://github.com/openvpi/GAME) | 自動估計音符（MIDI） |
 | [openvpi/audio-slicer](https://github.com/openvpi/audio-slicer) | 切句演算法（`slice_songs.py` 直接呼叫 `slicer2.py`） |
+| [nomadkaraoke/python-audio-separator](https://github.com/nomadkaraoke/python-audio-separator) | 執行降噪模型（MIT 授權；模型由 aufr33 訓練） |
 | [iver56/numpy-audio-limiter](https://github.com/iver56/numpy-audio-limiter) | 切句後的峰值限制（limiter，MIT 授權） |
 | [openvpi/vocoders](https://github.com/openvpi/vocoders) | NSF-HiFiGAN 聲碼器（`pc_nsf_hifigan`） |
 
@@ -99,6 +104,8 @@
 |---|---|
 | [OpenAI Whisper](https://github.com/openai/whisper)（`whisper-1` API） | 自動聽寫歌詞 |
 | [mozillazg/python-pinyin](https://github.com/mozillazg/python-pinyin) | 中文漢字轉拼音 |
+| [yichen0831/opencc-python](https://github.com/yichen0831/opencc-python) | 繁體轉簡體，讓多音字的拼音更準 |
+| [FunAudioLLM/SenseVoice](https://github.com/FunAudioLLM/SenseVoice)、[k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | 第二套歌詞辨識（選用，本機執行） |
 | [r9y9/pyopenjtalk](https://github.com/r9y9/pyopenjtalk)、[miurahr/pykakasi](https://github.com/miurahr/pykakasi) | 日文轉假名讀音 |
 
 **字典資料**

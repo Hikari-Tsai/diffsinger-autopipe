@@ -85,7 +85,7 @@ uv pip install --python venv_ds/bin/python -r DiffSinger/requirements.txt onnxsi
 ```bash
 cd $DSVB_ROOT
 uv venv venv_hfa --python 3.10
-uv pip install --python venv_hfa/bin/python click "librosa<0.10.0" matplotlib "numpy~=1.26.4" PyYAML tqdm "textgrid~=1.5" pandas onnx onnxsim onnxscript onnxruntime-gpu==1.19.0 "setuptools<81" openai pypinyin pykakasi pyopenjtalk-plus pyloudnorm soundfile numpy-audio-limiter==0.2.0
+uv pip install --python venv_hfa/bin/python click "librosa<0.10.0" matplotlib "numpy~=1.26.4" PyYAML tqdm "textgrid~=1.5" pandas onnx onnxsim onnxscript onnxruntime-gpu==1.19.0 "setuptools<81" openai pypinyin opencc-python-reimplemented pykakasi pyopenjtalk-plus pyloudnorm soundfile numpy-audio-limiter==0.2.0
 ```
 
 ```bash
@@ -182,6 +182,33 @@ $HPY -c "import sys,glob,soundfile as sf,numpy as np;[print(f'{f[-30:]:30s} {sf.
 
 第二行會把檔名裡的特殊字元換成底線。`peak` 接近 `1.000` 表示可能爆音了，建議重錄那一首。
 
+## 1-2 降噪（選用，底噪明顯時才做）
+
+錄音有冷氣聲、電流聲、嘶嘶聲時，先降噪再切句。錄音乾淨就跳過，因為降噪多少會動到換氣聲和高頻。
+
+第一次要多建一個環境（套件版本和其他環境衝突）：
+
+```bash
+cd $DSVB_ROOT
+uv venv venv_dn --python 3.10
+uv pip install --python venv_dn/bin/python torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+uv pip install --python venv_dn/bin/python "audio-separator[gpu]==0.49.2" imageio-ffmpeg soundfile
+export DNPY=$R/venv_dn/bin/python
+```
+
+```bash
+$DNPY $KIT/denoise_songs.py $DATA/recordings $DATA/recordings_dn
+```
+
+- 模型是 aufr33 的 Mel-Band RoFormer 降噪（aggressive 版），透過 [python-audio-separator](https://github.com/nomadkaraoke/python-audio-separator) 執行；第一次會自動下載約 1 GB，顯示卡約需 2 GB 顯存。
+- 不建議用 DeepFilterNet 這類語音降噪：它們會把一部分歌聲當成噪音吃掉。
+- 原檔不會被改動。每首的底噪變化寫在 `recordings_dn/denoise_report.csv`；`sung_change_db`（歌聲音量變化）應該接近 0，超過 1 dB 的要聽一下。
+- 接著第 2 步改用降噪後的資料夾：
+
+```bash
+$HPY $KIT/slice_songs.py $DATA/recordings_dn $DATA/segments --target_lufs -16
+```
+
 ## 2. 切句和統一響度
 
 ```bash
@@ -192,6 +219,7 @@ column -s, -t < $DATA/segments/slice_report.csv | head -30
 - 產出 `$DATA/segments/<歌名>_001.wav`…，每句 5–15 秒。
 - 整首歌用同一個增益調到目標響度（預設 -16 LUFS），歌曲內部的強弱變化會保留；放大後超過 -1 dBFS 的瞬間峰值由 limiter 壓住，不會爆音。
 - 輸出會列出 limiter 動到幾句。如果很多句被壓超過 6 dB（`slice_report.csv` 的 `limited_db` 欄），建議改用較低的目標，例如 `--target_lufs -20`。不想用 limiter 就加 `--no_limiter`，但只要有一個很大的峰值，整首歌就可能遠低於目標響度。
+- 一個檔接了好幾段不同時間錄的歌（底噪忽然變大或變小）時，用 `--gain_sections 檔名=N` 指定從第幾句開始是另一段錄音（從 0 數，逗號可接多個），每段會各自調增益；只是唱得比較輕的歌不要用，否則會失去強弱。
 - 超過約 10 分鐘的錄音會自動在安靜處分段處理，幾小時的長檔也只需要約 1 GB 記憶體；檔名會變成 `<歌名>_p01_000.wav`。
 - 幾乎無聲的段落（低於 -55 LUFS）會自動捨棄，避免 Whisper 幻聽。
 - 以後同一個歌手補錄的資料，`--target_lufs` 要用同一個值。
@@ -260,6 +288,52 @@ mv $DATA/segments/TextGrid $DATA/TextGrid
 - 前兩行：把沒有 `.lab` 的音檔移開，否則後面建資料集時會出錯。
 - 第三行：HFA 對齊，會自動標出換氣聲（AP）。
 - 第四行：把結果移到 `$DATA/TextGrid/`，每段一個 `.TextGrid` 檔。
+
+### 5-1 看音域、音素和五十音的分布（選用）
+
+```bash
+$DSPY $KIT/dataset_stats.py $DATA --lang $LNG --dict $DICT
+```
+
+用瀏覽器打開 `$DATA/stats/report.html`，會看到三張圖：
+
+- **音域分布**：每個音高唱了幾秒，由低到高。兩端標「不到 20 秒」的音高資料很少，模型在那裡可能不穩。
+- **音素分布**：字典裡每個音素出現幾次，不到 50 次的用藍色標出。
+- **五十音覆蓋**：每個假名出現幾次，沒唱到的用深藍色標出（只有日文）。
+
+同一個資料夾裡還有單獨的 SVG 圖檔和 CSV 數字，以及內容相同的 `report.md`：把它和三個 SVG、CSV 一起放上 GitHub，就能直接在網頁上看圖。第一次執行要用顯示卡擷取音高；結果有快取，之後重跑只處理新增或改過的音檔。只想看音素和五十音，加上 `--no_pitch`，幾秒就好。
+
+### 5-2 自動挑出有問題的句子（選用）
+
+對齊之後，可以自動找出會影響訓練的句子：
+
+```bash
+$HPY $KIT/clean_segments.py $DATA --lang $LNG --dict $DICT
+```
+
+先看列出的數量和 `$DATA/analysis/selection.csv`（每句的判定和原因）。沒問題再加 `--write`，才會真的搬走檔案：
+
+```bash
+$HPY $KIT/clean_segments.py $DATA --lang $LNG --dict $DICT --write
+```
+
+| 原因 | 意思 | 搬到 |
+|---|---|---|
+| `duplicate` | 同一段錄音出現兩次（同一首歌重複唱不算） | `segments_removed/` |
+| `crushed` | 超過 25% 的音素短於 20 毫秒，歌詞和聲音對不上 | `segments_suspect/` |
+| `unlabelled singing` | 超過 35% 的歌聲沒有對到音素，歌詞漏字 | `segments_suspect/` |
+| `lyric mismatch` | 和第二套辨識的結果差超過一半，而且音素有被擠壓 | `segments_suspect/` |
+
+- 檔案只會搬走，不會刪除。`segments_suspect/` 裡的句子有些其實是好的：聽過、改好 `.lab` 後，移回 `segments/` 重新對齊就能用。
+- `unlabelled singing` 要用到 5-1 擷取的音高，所以先跑 5-1；搬完後再跑一次 5-1，統計才會是最新的。
+- `lyric mismatch` 需要第二套辨識的結果。SenseVoice 在自己的電腦上用 CPU 執行，不會上傳錄音，模型約 230 MB，第一次會自動下載：
+
+```bash
+uv pip install --python $HPY sherpa-onnx
+$HPY $KIT/second_asr.py $DATA/segments $DATA/second_asr.csv --lang $LNG
+```
+
+然後在上面的指令加上 `--second $DATA/second_asr.csv`。
 
 ## 6. 建立訓練資料集
 
