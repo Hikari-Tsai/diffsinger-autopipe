@@ -9,7 +9,7 @@ Replaces LyricFA + MinLabel in the OpenVPI tutorial. For every <name>.wav it wri
 
 Language per file: a parent folder named zh / ja / en (segments/zh/*.wav ...) wins, then
 --lang; with --lang auto the language Whisper detects is used.
-  zh  hanzi -> toneless pinyin (pypinyin; ü written v: lv, lve, nv) -> opencpop-extension
+  zh  hanzi -> simplified (opencc) -> toneless pinyin (pypinyin; ü written v: lv, lve, nv) -> opencpop-extension
   ja  text -> kana reading (pyopenjtalk, else pykakasi) -> mora romaji (ka shi tsu, っ=cl,
       ん=n, ー repeats the vowel) -> japanese_dict_full
   en  lower-case words -> ds_cmudict-07b (the dictionary maps words to phonemes)
@@ -25,7 +25,7 @@ Sending audio to the API uploads it to OpenAI: only use recordings cleared for t
   python whisper_lab.py ~/diffsinger-work/myvoice/segments --lang zh                # everything left
   python whisper_lab.py ~/diffsinger-work/myvoice/segments --offline                # re-convert from cache
 
-Requires: openai, soundfile, pypinyin (zh), pyopenjtalk or pykakasi (ja).
+Requires: openai, soundfile, pypinyin and opencc-python-reimplemented (zh), pyopenjtalk or pykakasi (ja).
 """
 from __future__ import annotations
 
@@ -98,9 +98,27 @@ def num_to_zh(s: str) -> str:
     return "".join(parts)
 
 
+_T2S = None
+
+
+def to_simplified(text: str) -> str:
+    """Whisper mixes traditional and simplified; pypinyin reads words like 彈琴 / 延長 right only in simplified."""
+    global _T2S
+    if _T2S is None:
+        try:
+            from opencc import OpenCC
+            _T2S = OpenCC("t2s").convert
+        except ImportError:
+            print("warning: opencc-python-reimplemented is not installed, some characters in traditional "
+                  "text get the wrong reading", file=sys.stderr)
+            _T2S = str
+    return _T2S(text)
+
+
 def g2p_zh(text: str, vocab: set[str]) -> tuple[list[str], list[str]]:
     from pypinyin import Style, lazy_pinyin
 
+    text = to_simplified(text)
     text = re.sub(r"\d+", lambda m: num_to_zh(m.group()), text)
     syl, bad = [], []
     for tok in re.findall(r"[㐀-鿿豈-﫿]+|[A-Za-z']+", text):
