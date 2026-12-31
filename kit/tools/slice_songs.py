@@ -7,6 +7,8 @@ the whole recording, so dynamics inside the song are kept): the gain makes the m
 that song's segments equal --target_lufs. Peaks the gain would push past --ceiling are held back by
 a look-ahead limiter (numpy-audio-limiter, MIT). With --no_limiter the gain itself is lowered
 instead, so one loud peak can leave the whole song far below the target.
+If one file joins recordings made with different microphone settings (the noise floor jumps), give
+each its own gain with --gain_sections; do not use it for songs that are simply sung softer.
 
 Recordings longer than --part_min minutes are read and sliced in parts, cut at the quietest second
 near each boundary, because slicer2 needs about 10x the size of the audio it is given in memory.
@@ -124,6 +126,9 @@ def main():
     ap.add_argument("src", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--target_lufs", type=float, default=-16.0, help="median segment loudness to match (default -16)")
+    ap.add_argument("--gain_sections", action="append", default=[], metavar="SONG=N[,N...]",
+                    help="segment numbers (counted over the whole file, from 0) where a new recording starts, "
+                         "e.g. song07=16; each section gets its own gain")
     ap.add_argument("--no_limiter", action="store_true", help="lower the gain instead of limiting peaks")
     ap.add_argument("--ceiling", type=float, default=-1.0, help="dBFS; highest peak after limiting")
     ap.add_argument("--min_lufs", type=float, default=-55.0,
@@ -141,6 +146,14 @@ def main():
     if a.ceiling > 0:
         ap.error("--ceiling must be 0 or lower")
 
+    sections = {}
+    for item in a.gain_sections:
+        song, _, starts = item.partition("=")
+        try:
+            sections[song] = sorted({int(n) for n in starts.split(",")})
+        except ValueError:
+            ap.error(f"--gain_sections {item}: expected SONG=N[,N...]")
+
     Slicer = get_slicer()
     limit = None if a.no_limiter else get_limiter()
     ceiling = 10 ** (a.ceiling / 20)
@@ -148,6 +161,9 @@ def main():
     wavs = sorted(a.src.expanduser().glob("*.wav"))
     if not wavs:
         raise SystemExit(f"no .wav files in {a.src}")
+    unknown = set(sections) - {w.stem for w in wavs}
+    if unknown:
+        ap.error(f"--gain_sections: no recording named {', '.join(sorted(unknown))}")
     out.mkdir(parents=True, exist_ok=True)
     rows = []
     for wav in wavs:
@@ -175,12 +191,16 @@ def main():
                 print(f"{wav.name}: no usable segments ({silent} silent ones dropped)")
                 continue
 
-            gain_db = a.target_lufs - float(np.median([s[2] for s in segs]))
-            if a.no_limiter:  # never push anything into clipping
-                gain_db = min(gain_db, 20 * np.log10(0.99 / max(s[3] for s in segs)))
-            g = 10 ** (gain_db / 20)
+            starts = [n for n in sections.get(wav.stem, []) if 0 < n < len(segs)]
+            gains = []
+            for i, j in zip([0] + starts, starts + [len(segs)]):
+                gain_db = a.target_lufs - float(np.median([s[2] for s in segs[i:j]]))
+                if a.no_limiter:  # never push anything into clipping
+                    gain_db = min(gain_db, 20 * np.log10(0.99 / max(s[3] for s in segs[i:j])))
+                gains += [gain_db] * (j - i)
             lens, louds, cuts = [], [], []
-            for name, raw, _, peak in segs:
+            for (name, raw, _, peak), gain_db in zip(segs, gains):
+                g = 10 ** (gain_db / 20)
                 y = sf.read(str(raw), dtype="float32")[0] * np.float32(g)
                 cut_db = 0.0
                 if limit is not None and peak * g > ceiling:
@@ -194,7 +214,7 @@ def main():
                              "lufs": round(louds[-1], 1), "gain_db": round(gain_db, 2),
                              "limited_db": round(cut_db, 1)})
         print(f"{wav.name}: {len(segs)} segments, {min(lens):.1f}-{max(lens):.1f} s, "
-              f"median {np.median(louds):.1f} LUFS, gain {gain_db:+.2f} dB, clipped samples {clipped}, "
+              f"median {np.median(louds):.1f} LUFS, gain {' / '.join(f'{x:+.2f}' for x in dict.fromkeys(gains))} dB, clipped samples {clipped}, "
               f"silent segments dropped {silent}")
         if limit is not None:
             print(f"  limiter: {sum(c > 0 for c in cuts)} segments touched, "
